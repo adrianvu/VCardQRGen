@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import VCardView from "@/pages/vcard-view";
+import VCardEdit from "@/pages/vcard-edit";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -12,6 +13,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/v/:shortCode" component={VCardView} />
+      <Route path="/v/:shortCode/edit" component={VCardEdit} />
       <Route component={NotFound} />
     </Switch>
   );

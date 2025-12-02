@@ -105,5 +105,34 @@ export async function registerRoutes(
     }
   });
 
+  app.put("/api/vcards/:shortCode", async (req, res) => {
+    try {
+      const { shortCode } = req.params;
+      const result = insertVCardSchema.safeParse(req.body);
+      
+      if (!result.success) {
+        const validationError = fromZodError(result.error);
+        return res.status(400).json({ 
+          message: validationError.message 
+        });
+      }
+
+      const existingVCard = await storage.getVCardByShortCode(shortCode);
+      if (!existingVCard) {
+        return res.status(404).json({ 
+          message: "VCard not found" 
+        });
+      }
+
+      const vcard = await storage.updateVCard(shortCode, result.data);
+      return res.json(vcard);
+    } catch (error) {
+      console.error("Error updating VCard:", error);
+      return res.status(500).json({ 
+        message: "Failed to update VCard" 
+      });
+    }
+  });
+
   return httpServer;
 }

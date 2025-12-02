@@ -38,7 +38,7 @@ This app allows users to:
 - **Backend**: Express.js with TypeScript
 - **QR Code**: qrcode.react
 - **Validation**: Zod
-- **Storage**: In-memory (MemStorage)
+- **Storage**: PostgreSQL with Drizzle ORM
 
 ## API Endpoints
 
@@ -77,10 +77,16 @@ Get VCard details by shortcode.
 ### GET /api/vcards/:shortCode/download
 Download VCard as .vcf file.
 
+### PUT /api/vcards/:shortCode
+Update an existing VCard. The shortcode remains unchanged.
+
+**Request Body:** Same as POST /api/vcards
+
 ## Routes
 
 - `/` - Home page with VCard form and QR generator
 - `/v/:shortCode` - View and download VCard page
+- `/v/:shortCode/edit` - Edit existing VCard page
 
 ## Running the Project
 

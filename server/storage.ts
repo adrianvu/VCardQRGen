@@ -1,37 +1,48 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type VCard, type InsertVCard } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
+function generateShortCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  let result = "";
+  for (let i = 0; i < 8; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createVCard(vcard: InsertVCard): Promise<VCard>;
+  getVCardByShortCode(shortCode: string): Promise<VCard | undefined>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private vcards: Map<string, VCard>;
+  private shortCodeIndex: Map<string, string>;
 
   constructor() {
-    this.users = new Map();
+    this.vcards = new Map();
+    this.shortCodeIndex = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createVCard(insertVCard: InsertVCard): Promise<VCard> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const shortCode = generateShortCode();
+    const vcard: VCard = { 
+      ...insertVCard, 
+      id, 
+      shortCode,
+      company: insertVCard.company || undefined,
+      jobTitle: insertVCard.jobTitle || undefined,
+    };
+    this.vcards.set(id, vcard);
+    this.shortCodeIndex.set(shortCode, id);
+    return vcard;
+  }
+
+  async getVCardByShortCode(shortCode: string): Promise<VCard | undefined> {
+    const id = this.shortCodeIndex.get(shortCode);
+    if (!id) return undefined;
+    return this.vcards.get(id);
   }
 }
 

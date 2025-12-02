@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { User, Mail, Building2, Briefcase, Phone, Download, Copy, Check, QrCode, Loader2 } from "lucide-react";
+import { User, Mail, Building2, Briefcase, Phone, Download, Copy, Check, QrCode, Loader2, Lock } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ export default function Home() {
       company: "",
       jobTitle: "",
       phone: "",
+      password: "",
     },
   });
 
@@ -273,6 +274,28 @@ export default function Home() {
                             <Input 
                               placeholder="Software Engineer" 
                               data-testid="input-job-title"
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <Lock className="h-4 w-4 text-muted-foreground" />
+                            Password <span className="text-destructive">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="password" 
+                              placeholder="Create a password to edit later" 
+                              data-testid="input-password"
                               {...field} 
                             />
                           </FormControl>

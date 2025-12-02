@@ -12,6 +12,7 @@ export const vcards = pgTable("vcards", {
   company: text("company"),
   jobTitle: text("job_title"),
   phone: text("phone").notNull(),
+  password: text("password").notNull(),
 });
 
 export const insertVCardSchema = createInsertSchema(vcards, {
@@ -19,6 +20,7 @@ export const insertVCardSchema = createInsertSchema(vcards, {
   lastName: z.string().min(1, "Last name is required"),
   email: z.string().email("Invalid email address"),
   phone: z.string().min(1, "Phone number is required"),
+  password: z.string().min(4, "Password must be at least 4 characters"),
   company: z.string().optional(),
   jobTitle: z.string().optional(),
 }).omit({ 

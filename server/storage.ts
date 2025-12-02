@@ -18,7 +18,7 @@ function generateShortCode(): string {
 export interface IStorage {
   createVCard(vcard: InsertVCard): Promise<VCard>;
   getVCardByShortCode(shortCode: string): Promise<VCard | undefined>;
-  updateVCard(shortCode: string, vcard: InsertVCard): Promise<VCard | undefined>;
+  updateVCard(shortCode: string, vcard: InsertVCard, password: string): Promise<VCard | undefined>;
 }
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL! });
@@ -30,6 +30,7 @@ export class DatabaseStorage implements IStorage {
     const [vcard] = await db.insert(vcards).values({
       ...insertVCard,
       shortCode,
+      password: insertVCard.password,
     }).returning();
     return vcard;
   }
@@ -39,7 +40,11 @@ export class DatabaseStorage implements IStorage {
     return vcard;
   }
 
-  async updateVCard(shortCode: string, updateData: InsertVCard): Promise<VCard | undefined> {
+  async updateVCard(shortCode: string, updateData: InsertVCard, password: string): Promise<VCard | undefined> {
+    const existing = await this.getVCardByShortCode(shortCode);
+    if (!existing || existing.password !== password) {
+      return undefined;
+    }
     const [vcard] = await db.update(vcards)
       .set({
         firstName: updateData.firstName,

@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { User, Mail, Building2, Briefcase, Phone, Save, QrCode, ArrowLeft, Loader2 } from "lucide-react";
+import { User, Mail, Building2, Briefcase, Phone, Save, QrCode, ArrowLeft, Loader2, Lock } from "lucide-react";
 import { Link } from "wouter";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -27,6 +27,8 @@ export default function VCardEdit() {
   const params = useParams<{ shortCode: string }>();
   const [, setLocation] = useLocation();
   const shortCode = params.shortCode;
+  const [passwordVerified, setPasswordVerified] = useState(false);
+  const [verifyPassword, setVerifyPassword] = useState("");
 
   const { data: vcard, isLoading, error } = useQuery<VCard>({
     queryKey: ["/api/vcards", shortCode],
@@ -42,6 +44,7 @@ export default function VCardEdit() {
       company: "",
       jobTitle: "",
       phone: "",
+      password: "",
     },
   });
 
@@ -59,8 +62,15 @@ export default function VCardEdit() {
   }, [vcard, form]);
 
   const updateVCardMutation = useMutation({
-    mutationFn: async (data: InsertVCard) => {
-      const response = await apiRequest("PUT", `/api/vcards/${shortCode}`, data);
+    mutationFn: async (data: Omit<InsertVCard, 'password'>) => {
+      const response = await apiRequest("PUT", `/api/vcards/${shortCode}`, {
+        ...data,
+        password: verifyPassword,
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to update VCard");
+      }
       return await response.json() as VCard;
     },
     onSuccess: (data) => {
@@ -81,7 +91,8 @@ export default function VCardEdit() {
   });
 
   const onSubmit = (data: InsertVCard) => {
-    updateVCardMutation.mutate(data);
+    const { password, ...cardData } = data;
+    updateVCardMutation.mutate(cardData as Omit<InsertVCard, 'password'>);
   };
 
   if (isLoading) {
@@ -142,6 +153,85 @@ export default function VCardEdit() {
             </Link>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  if (!passwordVerified) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          <div className="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <Link href="/">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-md bg-primary">
+                  <QrCode className="h-5 w-5 text-primary-foreground" />
+                </div>
+                <span className="text-xl font-bold">VCard QR</span>
+              </div>
+            </Link>
+            <Link href={`/v/${shortCode}`}>
+              <Button variant="ghost" size="sm" data-testid="button-back-to-view">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back
+              </Button>
+            </Link>
+          </div>
+        </header>
+        <main className="max-w-md mx-auto px-4 py-12 flex items-center justify-center min-h-[calc(100vh-4rem)]">
+          <Card className="w-full">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Lock className="h-5 w-5" />
+                Verify Password
+              </CardTitle>
+              <CardDescription>
+                Enter your password to edit this VCard
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                if (verifyPassword) {
+                  setPasswordVerified(true);
+                } else {
+                  toast({
+                    title: "Error",
+                    description: "Please enter your password",
+                    variant: "destructive",
+                  });
+                }
+              }} className="space-y-4">
+                <div>
+                  <FormLabel htmlFor="password" className="flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                    Password
+                  </FormLabel>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={verifyPassword}
+                    onChange={(e) => setVerifyPassword(e.target.value)}
+                    data-testid="input-verify-password"
+                    className="mt-2"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Link href={`/v/${shortCode}`} className="flex-1">
+                    <Button type="button" variant="outline" className="w-full" data-testid="button-cancel-edit">
+                      <ArrowLeft className="mr-2 h-4 w-4" />
+                      Cancel
+                    </Button>
+                  </Link>
+                  <Button type="submit" className="flex-1" data-testid="button-verify-password">
+                    Continue
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </main>
       </div>
     );
   }

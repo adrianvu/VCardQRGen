@@ -108,7 +108,15 @@ export async function registerRoutes(
   app.put("/api/vcards/:shortCode", async (req, res) => {
     try {
       const { shortCode } = req.params;
-      const result = insertVCardSchema.safeParse(req.body);
+      const { password, ...cardData } = req.body;
+      
+      if (!password) {
+        return res.status(400).json({ 
+          message: "Password is required to edit this VCard" 
+        });
+      }
+
+      const result = insertVCardSchema.safeParse(cardData);
       
       if (!result.success) {
         const validationError = fromZodError(result.error);
@@ -124,7 +132,12 @@ export async function registerRoutes(
         });
       }
 
-      const vcard = await storage.updateVCard(shortCode, result.data);
+      const vcard = await storage.updateVCard(shortCode, result.data, password);
+      if (!vcard) {
+        return res.status(401).json({ 
+          message: "Invalid password" 
+        });
+      }
       return res.json(vcard);
     } catch (error) {
       console.error("Error updating VCard:", error);

@@ -43,7 +43,7 @@ This app allows users to:
 ## API Endpoints
 
 ### POST /api/vcards
-Create a new VCard and generate a shortcode.
+Create a new VCard and generate a shortcode. **Requires password for future editing.**
 
 **Request Body:**
 ```json
@@ -52,6 +52,7 @@ Create a new VCard and generate a shortcode.
   "lastName": "Doe",
   "email": "john@example.com",
   "phone": "+1-555-123-4567",
+  "password": "mySecurePassword",
   "company": "Acme Inc.",
   "jobTitle": "Software Engineer"
 }
@@ -66,6 +67,7 @@ Create a new VCard and generate a shortcode.
   "lastName": "Doe",
   "email": "john@example.com",
   "phone": "+1-555-123-4567",
+  "password": "mySecurePassword",
   "company": "Acme Inc.",
   "jobTitle": "Software Engineer"
 }
@@ -78,9 +80,25 @@ Get VCard details by shortcode.
 Download VCard as .vcf file.
 
 ### PUT /api/vcards/:shortCode
-Update an existing VCard. The shortcode remains unchanged.
+Update an existing VCard. **Requires password verification.** The shortcode remains unchanged.
 
-**Request Body:** Same as POST /api/vcards
+**Request Body:**
+```json
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "phone": "+1-555-123-4567",
+  "password": "mySecurePassword",
+  "company": "Acme Inc.",
+  "jobTitle": "Software Engineer"
+}
+```
+
+**Returns:**
+- 200: Successfully updated
+- 401: Invalid password
+- 404: VCard not found
 
 ## Routes
 

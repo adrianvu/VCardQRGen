@@ -84,9 +84,10 @@ Update an existing VCard. The shortcode remains unchanged.
 
 ## Routes
 
-- `/` - Home page with VCard form and QR generator
-- `/v/:shortCode` - View and download VCard page
-- `/v/:shortCode/edit` - Edit existing VCard page
+- `/` - Home page with VCard form and QR generator (with Manage button)
+- `/admin` - Admin page to search and manage VCards by shortcode
+- `/v/:shortCode` - View and download VCard page (shortlink)
+- `/v/:shortCode/edit` - Edit existing VCard page (accessed from admin)
 
 ## Running the Project
 

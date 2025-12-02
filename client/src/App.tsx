@@ -6,12 +6,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import VCardView from "@/pages/vcard-view";
 import VCardEdit from "@/pages/vcard-edit";
+import Admin from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/admin" component={Admin} />
       <Route path="/v/:shortCode" component={VCardView} />
       <Route path="/v/:shortCode/edit" component={VCardEdit} />
       <Route component={NotFound} />

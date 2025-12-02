@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
-import { User, Mail, Building2, Briefcase, Phone, Download, QrCode, ArrowLeft, Pencil } from "lucide-react";
+import { User, Mail, Building2, Briefcase, Phone, Download, QrCode, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -156,27 +156,15 @@ export default function VCardView() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Button 
-                size="lg"
-                onClick={downloadVCard}
-                data-testid="button-save-contact"
-              >
-                <Download className="mr-2 h-5 w-5" />
-                Save Contact
-              </Button>
-              <Link href={`/v/${shortCode}/edit`}>
-                <Button 
-                  variant="outline"
-                  size="lg"
-                  className="w-full"
-                  data-testid="button-edit-vcard"
-                >
-                  <Pencil className="mr-2 h-5 w-5" />
-                  Edit VCard
-                </Button>
-              </Link>
-            </div>
+            <Button 
+              className="w-full" 
+              size="lg"
+              onClick={downloadVCard}
+              data-testid="button-save-contact"
+            >
+              <Download className="mr-2 h-5 w-5" />
+              Save Contact
+            </Button>
 
             <div className="text-center pt-4 border-t">
               <Link href="/">

@@ -126,6 +126,11 @@ export default function Home() {
             </div>
             <h1 className="text-xl font-bold">VCard QR</h1>
           </div>
+          <a href="/admin">
+            <Button variant="ghost" size="sm" data-testid="button-manage-vcards">
+              Manage
+            </Button>
+          </a>
         </div>
       </header>
 

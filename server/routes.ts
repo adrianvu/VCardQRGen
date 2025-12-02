@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertVCardSchema } from "@shared/schema";
+import { insertVCardSchema, updateVCardSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 
 function generateVCardContent(vcard: {
@@ -123,7 +123,7 @@ export async function registerRoutes(
         });
       }
 
-      const result = insertVCardSchema.safeParse(cardData);
+      const result = updateVCardSchema.safeParse(cardData);
       
       if (!result.success) {
         const validationError = fromZodError(result.error);

@@ -28,5 +28,8 @@ export const insertVCardSchema = createInsertSchema(vcards, {
   shortCode: true 
 });
 
+export const updateVCardSchema = insertVCardSchema.omit({ password: true });
+
 export type InsertVCard = z.infer<typeof insertVCardSchema>;
+export type UpdateVCard = z.infer<typeof updateVCardSchema>;
 export type VCard = typeof vcards.$inferSelect;

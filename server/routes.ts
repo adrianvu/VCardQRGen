@@ -91,7 +91,14 @@ export async function registerRoutes(
         });
       }
 
-      const vcardContent = generateVCardContent(vcard);
+      const vcardContent = generateVCardContent({
+        firstName: vcard.firstName,
+        lastName: vcard.lastName,
+        email: vcard.email,
+        phone: vcard.phone,
+        company: vcard.company || undefined,
+        jobTitle: vcard.jobTitle || undefined,
+      });
       const filename = `${vcard.firstName}_${vcard.lastName}.vcf`;
 
       res.setHeader("Content-Type", "text/vcard");

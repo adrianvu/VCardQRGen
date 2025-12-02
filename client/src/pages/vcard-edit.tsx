@@ -18,6 +18,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertVCardSchema, type InsertVCard, type VCard } from "@shared/schema";
@@ -35,8 +36,8 @@ export default function VCardEdit() {
     enabled: !!shortCode,
   });
 
-  const form = useForm<InsertVCard>({
-    resolver: zodResolver(insertVCardSchema),
+  const form = useForm<Omit<InsertVCard, 'password'>>({
+    resolver: zodResolver(insertVCardSchema.omit({ password: true })),
     defaultValues: {
       firstName: "",
       lastName: "",
@@ -44,7 +45,6 @@ export default function VCardEdit() {
       company: "",
       jobTitle: "",
       phone: "",
-      password: "",
     },
   });
 
@@ -57,7 +57,7 @@ export default function VCardEdit() {
         phone: vcard.phone,
         company: vcard.company || "",
         jobTitle: vcard.jobTitle || "",
-      });
+      } as Omit<InsertVCard, 'password'>);
     }
   }, [vcard, form]);
 
@@ -90,9 +90,8 @@ export default function VCardEdit() {
     },
   });
 
-  const onSubmit = (data: InsertVCard) => {
-    const { password, ...cardData } = data;
-    updateVCardMutation.mutate(cardData as Omit<InsertVCard, 'password'>);
+  const onSubmit = (data: Omit<InsertVCard, 'password'>) => {
+    updateVCardMutation.mutate(data);
   };
 
   if (isLoading) {
@@ -203,10 +202,10 @@ export default function VCardEdit() {
                 }
               }} className="space-y-4">
                 <div>
-                  <FormLabel htmlFor="password" className="flex items-center gap-2">
+                  <Label htmlFor="password" className="flex items-center gap-2">
                     <Lock className="h-4 w-4 text-muted-foreground" />
                     Password
-                  </FormLabel>
+                  </Label>
                   <Input
                     id="password"
                     type="password"
